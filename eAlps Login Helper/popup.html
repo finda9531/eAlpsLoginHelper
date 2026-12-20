@@ -7,46 +7,58 @@
     :root {
       color-scheme: light dark;
 
-      /* Material 3 (Tonal Surface) ライトモード */
-      --surface: #f8fafd;
-      --surface-container: #edf2fa;
-      --surface-container-focus: #ffffff;
+      /* ライトモード（Chrome 本体と調和するニュートラル＋トナル配色） */
+      --canvas: #ffffff;
+      --tray-bg: #f1f4f9;
+      --card-bg: #ffffff;
+      --card-border: rgba(15, 23, 42, 0.08);
+      --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04);
+
       --primary: #0b57d0;
       --primary-container: #d3e3fd;
       --on-primary-container: #041e49;
-      --on-surface: #1f1f1f;
-      --outline-variant: #b8bcc2;
-      --filled-bg: #e8f0fe;
-      --filled-border: rgba(11, 87, 208, 0.26);
-      --success-border: #1e8e3e;
+      --primary-ring: rgba(11, 87, 208, 0.16);
+
+      --text-main: #1f1f1f;
+      --text-muted: #5f6368;
+      --placeholder: #b3b9c4;
+
+      --success: #188038;
       --success-bg: #e6f4ea;
-      --success-glow: rgba(30, 142, 62, 0.22);
-      --error: #b3261e;
+      --success-border: #1e8e3e;
+      --success-ring: rgba(30, 142, 62, 0.2);
+
+      --error: #c5221f;
       --error-bg: #fce8e6;
-      --error-glow: rgba(179, 38, 30, 0.2);
-      --shadow-focus: 0 3px 10px rgba(11, 87, 208, 0.14);
+      --error-ring: rgba(197, 34, 31, 0.2);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        /* Material 3 (Tonal Surface) ダークモード */
-        --surface: #131314;
-        --surface-container: #222428;
-        --surface-container-focus: #2b2e34;
+        /* ダークモード（Chrome ダークと調和する階層サーフェス） */
+        --canvas: #1b1c1f;
+        --tray-bg: #131417;
+        --card-bg: #26282e;
+        --card-border: rgba(255, 255, 255, 0.09);
+        --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+
         --primary: #a8c7fa;
         --primary-container: #0842a0;
         --on-primary-container: #d3e3fd;
-        --on-surface: #e3e3e3;
-        --outline-variant: #5a5e66;
-        --filled-bg: rgba(168, 199, 250, 0.12);
-        --filled-border: rgba(168, 199, 250, 0.34);
-        --success-border: #81c995;
+        --primary-ring: rgba(168, 199, 250, 0.2);
+
+        --text-main: #e8eaed;
+        --text-muted: #9aa0a6;
+        --placeholder: #4e535c;
+
+        --success: #81c995;
         --success-bg: rgba(129, 201, 149, 0.16);
-        --success-glow: rgba(129, 201, 149, 0.24);
-        --error: #f2b8b5;
-        --error-bg: #601410;
-        --error-glow: rgba(242, 184, 181, 0.24);
-        --shadow-focus: 0 3px 12px rgba(0, 0, 0, 0.42);
+        --success-border: #81c995;
+        --success-ring: rgba(129, 201, 149, 0.22);
+
+        --error: #f28b82;
+        --error-bg: rgba(242, 139, 130, 0.16);
+        --error-ring: rgba(242, 139, 130, 0.22);
       }
     }
 
@@ -56,30 +68,112 @@
 
     body {
       margin: 0;
-      padding: 14px;
-      width: 248px;
+      padding: 14px 16px 16px;
+      width: 244px;
       max-width: 100%;
       font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Roboto, sans-serif;
-      background-color: var(--surface);
-      color: var(--on-surface);
+      background-color: var(--canvas);
+      color: var(--text-main);
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 4桁のみの超コンパクト入力グリッド */
-    .otp-grid {
+    /* 中央シンメトリー配置のモーフィング・ヘッダー（高さ変動ゼロ） */
+    .morph-header {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 26px;
+      margin-bottom: 10px;
+    }
+
+    .header-brand,
+    .header-toast {
+      grid-area: 1 / 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      line-height: 1;
+      user-select: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .header-brand {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .header-brand svg {
+      width: 13px;
+      height: 13px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .header-toast {
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--success);
+      background-color: var(--success-bg);
+      opacity: 0;
+      transform: translateY(4px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .header-toast svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    /* 保存時／エラー時のクロスフェード遷移 */
+    .morph-header.is-saved .header-brand,
+    .morph-header.is-error .header-brand {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+    }
+
+    .morph-header.is-saved .header-toast,
+    .morph-header.is-error .header-toast {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .morph-header.is-error .header-toast {
+      color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    .morph-header.is-error .header-toast svg {
+      display: none;
+    }
+
+    /* 丸角トレイ＋立ち上がりカードによる4桁入力エリア */
+    .otp-tray {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 18px;
+      background-color: var(--tray-bg);
     }
 
     .char-slot {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 54px;
-      background-color: var(--surface-container);
+      height: 50px;
+      border-radius: 12px;
+      background-color: transparent;
       border: 1.5px solid transparent;
-      border-radius: 14px;
       cursor: text;
       transition:
         background-color 0.2s ease,
@@ -88,30 +182,33 @@
         transform 0.16s ease;
     }
 
+    /* 入力済みセル: トレイから繊細に立ち上がるクリーンカード */
     .char-slot.is-filled {
-      background-color: var(--filled-bg);
-      border-color: var(--filled-border);
+      background-color: var(--card-bg);
+      border-color: var(--card-border);
+      box-shadow: var(--card-shadow);
     }
 
+    /* フォーカス中: 明確なアクセントリング */
     .char-slot:focus-within {
-      background-color: var(--surface-container-focus);
+      background-color: var(--card-bg);
       border-color: var(--primary);
-      box-shadow: 0 0 0 1px var(--primary), var(--shadow-focus);
-      transform: translateY(-1px);
+      box-shadow: 0 0 0 2.5px var(--primary-ring);
+      transform: translateY(-0.5px);
     }
 
-    /* 保存完了時: フォーカス中でも確実に緑枠で表示 */
+    /* 保存完了時: フォーカス中でも確実に緑枠で点灯 */
     .char-slot.is-saved {
       background-color: var(--success-bg);
       border-color: var(--success-border);
-      box-shadow: 0 0 0 1px var(--success-border), 0 0 0 3px var(--success-glow);
+      box-shadow: 0 0 0 2.5px var(--success-ring);
     }
 
     /* 不正入力・エラー時: 赤枠＋短い横揺れ */
     .char-slot.is-invalid {
       background-color: var(--error-bg);
       border-color: var(--error);
-      box-shadow: 0 0 0 1px var(--error), 0 0 0 3px var(--error-glow);
+      box-shadow: 0 0 0 2.5px var(--error-ring);
       animation: slot-shake 0.28s ease;
     }
 
@@ -120,11 +217,11 @@
       height: 100%;
       padding: 0;
       border: none;
-      border-radius: 12px;
+      border-radius: 10px;
       background: transparent;
-      color: var(--on-surface);
+      color: var(--text-main);
       font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       line-height: 1;
       text-align: center;
@@ -134,7 +231,7 @@
     }
 
     .char-input::placeholder {
-      color: var(--outline-variant);
+      color: var(--placeholder);
       font-weight: 500;
     }
 
@@ -151,6 +248,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .header-brand,
+      .header-toast,
       .char-slot {
         transition: none;
       }
@@ -162,13 +261,28 @@
   </style>
 </head>
 <body>
-  <main class="otp-grid" role="group" aria-label="eALPS Login Helper 認証文字">
+  <header id="morphHeader" class="morph-header">
+    <div class="header-brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+      <span>eALPS</span>
+    </div>
+    <span id="savedBadge" class="header-toast" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m5 12.5 4.5 4.5L19 7.5"/>
+      </svg>
+      <span id="savedBadgeText">保存しました</span>
+    </span>
+  </header>
+
+  <main class="otp-tray" role="group" aria-label="eALPS Login Helper 認証文字">
     <label class="char-slot" for="char1">
       <input
         type="text"
         id="char1"
         class="char-input"
-        maxlength="1"
         placeholder="A"
         autocomplete="off"
         spellcheck="false"
@@ -183,7 +297,6 @@
         type="text"
         id="char2"
         class="char-input"
-        maxlength="1"
         placeholder="B"
         autocomplete="off"
         spellcheck="false"
@@ -198,7 +311,6 @@
         type="text"
         id="char3"
         class="char-input"
-        maxlength="1"
         placeholder="C"
         autocomplete="off"
         spellcheck="false"
@@ -213,7 +325,6 @@
         type="text"
         id="char4"
         class="char-input"
-        maxlength="1"
         placeholder="D"
         autocomplete="off"
         spellcheck="false"
