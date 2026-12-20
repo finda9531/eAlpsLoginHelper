@@ -110,7 +110,7 @@
         }
 
         /**
-         * ヘッダー中央を「eALPS」から通知ピルへ一時的にモーフィングさせる。
+         * ヘッダー中央を「設定順」から通知ピルへ一時的にモーフィングさせる。
          * @param {string} message
          * @param {'saved' | 'error'} type
          * @param {number} durationMs
