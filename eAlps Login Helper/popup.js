@@ -3,7 +3,11 @@
 
     const STORAGE_KEY = 'matrixChars';
     const INPUT_IDS = ['char1', 'char2', 'char3', 'char4'];
+    const ALL_INDICES = [0, 1, 2, 3];
     const ASCII_ALPHA_PATTERN = /^[A-Z]$/;
+
+    const SAVED_FLASH_MS = 900;
+    const INVALID_FLASH_MS = 360;
 
     /**
      * 入力文字列から1文字の半角英大文字（A-Z）へ正規化する。
@@ -62,41 +66,19 @@
     document.addEventListener('DOMContentLoaded', () => {
         const inputs = INPUT_IDS.map((id) => document.getElementById(id));
         const slots = inputs.map((input) => input?.closest('.char-slot') ?? null);
-        const statusEl = document.getElementById('status');
-        const statusTextEl = document.getElementById('statusText');
 
-        if (inputs.some((el) => !el) || !statusEl || !statusTextEl) {
+        if (inputs.some((el) => !el)) {
             return;
         }
 
         // 直近でストレージへ正常保存済みの4文字連結キー（重複書き込み抑止用）
         let lastSavedKey = '';
-        // ステータスメッセージ復元タイマーID
-        let statusTimerId = null;
         // IME変換中フラグ
         let isComposing = false;
         // 保存リクエスト世代番号（非同期レスポンスの順序逆転対策）
         let saveSequence = 0;
-
-        /**
-         * ステータス表示を更新する。
-         * @param {'idle' | 'editing' | 'saved' | 'ready' | 'error'} state
-         * @param {string} message
-         */
-        function setStatus(state, message) {
-            statusEl.dataset.state = state;
-            statusTextEl.textContent = message;
-        }
-
-        /**
-         * 保留中のステータスタイマーを解除する。
-         */
-        function clearStatusTimer() {
-            if (statusTimerId !== null) {
-                clearTimeout(statusTimerId);
-                statusTimerId = null;
-            }
-        }
+        // 保存完了ハイライト解除タイマーID
+        let savedTimerId = null;
 
         /**
          * 現在の入力状態に応じて各スロットの .is-filled クラスを同期する。
@@ -113,43 +95,52 @@
         }
 
         /**
-         * スロットに無効入力の視覚フィードバックを付与する。
-         * @param {number} index
+         * 指定スロットに赤枠＋シェイクのフィードバックを付与する。
+         * @param {number[]} indices
          */
-        function triggerInvalidFeedback(index) {
-            const slot = slots[index];
-            if (slot) {
-                slot.classList.remove('is-invalid');
+        function triggerInvalidFeedback(indices) {
+            indices.forEach((index) => {
+                const slot = slots[index];
+                if (!slot) {
+                    return;
+                }
+                slot.classList.remove('is-saved', 'is-invalid');
                 // 再アニメーション発火のためリフローを挟む
                 void slot.offsetWidth;
                 slot.classList.add('is-invalid');
                 setTimeout(() => {
                     slot.classList.remove('is-invalid');
-                }, 360);
-            }
-            clearStatusTimer();
-            setStatus('error', '半角英字（A–Z）のみ入力できます');
-            statusTimerId = setTimeout(() => {
-                statusTimerId = null;
-                updateProgressStatus();
-            }, 1600);
+                }, INVALID_FLASH_MS);
+            });
         }
 
         /**
-         * 全スロットに保存完了アニメーションを付与する。
+         * 全スロットの枠を一時的に緑色へハイライトして保存完了を示す。
          */
-        function triggerSavedAnimation() {
+        function triggerSavedFeedback() {
+            if (savedTimerId !== null) {
+                clearTimeout(savedTimerId);
+                savedTimerId = null;
+            }
+
             slots.forEach((slot) => {
                 if (!slot) {
                     return;
                 }
-                slot.classList.remove('is-saved');
+                slot.classList.remove('is-invalid', 'is-saved');
+                // 連続変更時も再点灯するようリフローを挟む
                 void slot.offsetWidth;
                 slot.classList.add('is-saved');
-                setTimeout(() => {
-                    slot.classList.remove('is-saved');
-                }, 520);
             });
+
+            savedTimerId = setTimeout(() => {
+                savedTimerId = null;
+                slots.forEach((slot) => {
+                    if (slot) {
+                        slot.classList.remove('is-saved');
+                    }
+                });
+            }, SAVED_FLASH_MS);
         }
 
         /**
@@ -161,55 +152,23 @@
         }
 
         /**
-         * 現在の入力進捗に合わせたステータス文言を表示する。
-         */
-        function updateProgressStatus() {
-            const chars = getCurrentNormalizedChars();
-            const filledCount = chars.filter((c) => c !== null).length;
-
-            if (filledCount === 0) {
-                setStatus('idle', '4文字（A–Z）を入力すると自動保存されます');
-                return;
-            }
-
-            if (filledCount < INPUT_IDS.length) {
-                const remaining = INPUT_IDS.length - filledCount;
-                setStatus('editing', `あと ${remaining} 文字入力すると保存されます`);
-                return;
-            }
-
-            const currentKey = chars.join('');
-            if (currentKey === lastSavedKey) {
-                setStatus('ready', '設定済み・自動保存オン');
-            } else {
-                setStatus('editing', '保存中...');
-            }
-        }
-
-        /**
          * 4文字すべてが有効な英字で揃っている場合のみ自動保存する。
          * 入力途中（1〜3文字）や全空欄では既存設定を上書きしない。
          */
         function tryAutoSave() {
             syncSlotStyles();
-            clearStatusTimer();
 
             const chars = getCurrentNormalizedChars();
-            const filledCount = chars.filter((c) => c !== null).length;
-
-            if (filledCount < INPUT_IDS.length) {
-                updateProgressStatus();
+            if (chars.some((c) => c === null)) {
                 return;
             }
 
             const currentKey = chars.join('');
             if (currentKey === lastSavedKey) {
-                setStatus('ready', '設定済み・自動保存オン');
                 return;
             }
 
             const currentSeq = ++saveSequence;
-            setStatus('editing', '保存中...');
 
             chrome.storage.sync.set({ [STORAGE_KEY]: chars }, () => {
                 // より新しい保存要求が発行済みなら古いコールバックを無視する
@@ -218,19 +177,12 @@
                 }
 
                 if (chrome.runtime.lastError) {
-                    setStatus('error', '保存に失敗しました。再度お試しください');
+                    triggerInvalidFeedback(ALL_INDICES);
                     return;
                 }
 
                 lastSavedKey = currentKey;
-                triggerSavedAnimation();
-                setStatus('saved', '保存しました');
-                statusTimerId = setTimeout(() => {
-                    statusTimerId = null;
-                    if (getCurrentNormalizedChars().join('') === lastSavedKey) {
-                        setStatus('ready', '設定済み・自動保存オン');
-                    }
-                }, 1800);
+                triggerSavedFeedback();
             });
         }
 
@@ -247,12 +199,11 @@
                 return;
             }
 
-            // 複数文字が入った場合（IME確定やオートフィル等）は末尾または先頭から順に扱う
             const extracted = extractAlphaChars(raw);
             if (extracted.length === 0) {
                 input.value = '';
                 syncSlotStyles();
-                triggerInvalidFeedback(index);
+                triggerInvalidFeedback([index]);
                 return;
             }
 
@@ -341,7 +292,7 @@
                 const pastedText = event.clipboardData ? event.clipboardData.getData('text') : '';
                 const extracted = extractAlphaChars(pastedText);
                 if (extracted.length === 0) {
-                    triggerInvalidFeedback(index);
+                    triggerInvalidFeedback([index]);
                     return;
                 }
                 applyCharsFrom(index, extracted);
@@ -351,7 +302,7 @@
         // 保存済みの設定を読み込む
         chrome.storage.sync.get([STORAGE_KEY], (result) => {
             if (chrome.runtime.lastError) {
-                setStatus('error', '設定の読み込みに失敗しました');
+                triggerInvalidFeedback(ALL_INDICES);
                 return;
             }
 
@@ -362,7 +313,6 @@
                 });
                 lastSavedKey = savedChars.join('');
                 syncSlotStyles();
-                setStatus('ready', '設定済み・自動保存オン');
                 return;
             }
 
@@ -379,7 +329,6 @@
             if (firstEmptyIndex >= 0) {
                 inputs[firstEmptyIndex].focus();
             }
-            updateProgressStatus();
         });
     });
 })();
