@@ -1,213 +1,407 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
-  
+  <title>eALPS Login Helper</title>
   <style>
     :root {
-      /* Google Material 3 Colors (Tonal Palette) */
-      --primary: #0b57d0; 
-      
-      /* 薄い水色（背景用） */
-      --secondary-container: #d3e3fd; 
-      /* 濃い紺色（文字・アイコン用） */
-      --on-secondary-container: #041e49;
+      color-scheme: light dark;
 
-      --surface: #ffffff;
-      --surface-container: #f0f2f5;
-      
-      --text-main: #1f1f1f;
-      --text-sub: #444746;
+      /* Material 3 (Tonal Surface) ライトモード */
+      --surface: #f8fafd;
+      --surface-container: #edf2fa;
+      --surface-container-focus: #ffffff;
+      --primary: #0b57d0;
+      --primary-container: #d3e3fd;
+      --on-primary-container: #041e49;
+      --on-surface: #1f1f1f;
+      --on-surface-variant: #444746;
+      --outline-variant: #c4c7c5;
+      --filled-bg: #e8f0fe;
+      --filled-border: rgba(11, 87, 208, 0.28);
+      --success-bg: #e6f4ea;
+      --success-fg: #137333;
+      --error: #b3261e;
+      --error-bg: #fce8e6;
+      --error-fg: #8c1d18;
+      --shadow-focus: 0 4px 12px rgba(11, 87, 208, 0.14);
     }
 
-    * { box-sizing: border-box; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* Material 3 (Tonal Surface) ダークモード */
+        --surface: #131314;
+        --surface-container: #222428;
+        --surface-container-focus: #2b2e34;
+        --primary: #a8c7fa;
+        --primary-container: #0842a0;
+        --on-primary-container: #d3e3fd;
+        --on-surface: #e3e3e3;
+        --on-surface-variant: #c4c7c5;
+        --outline-variant: #444746;
+        --filled-bg: rgba(168, 199, 250, 0.12);
+        --filled-border: rgba(168, 199, 250, 0.35);
+        --success-bg: #0f3d23;
+        --success-fg: #81c995;
+        --error: #f2b8b5;
+        --error-bg: #601410;
+        --error-fg: #f9dedc;
+        --shadow-focus: 0 4px 14px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      padding: 24px;
-      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      padding: 20px;
+      width: 312px;
+      max-width: 100%;
+      font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Roboto, sans-serif;
       background-color: var(--surface);
-      width: 280px;
-      color: var(--text-main);
+      color: var(--on-surface);
+      -webkit-font-smoothing: antialiased;
     }
 
     /* ヘッダー */
-    header {
-      margin-bottom: 28px;
+    .header {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
-    .header-icon-bg {
+    .header-icon {
       width: 40px;
       height: 40px;
-      /* ヘッダーアイコンも統一感のあるTonal配色 */
-      background-color: var(--secondary-container);
-      color: var(--on-secondary-container);
-      border-radius: 50%;
+      border-radius: 14px;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-    
-    .header-icon-bg .material-symbols-rounded {
-        font-size: 20px;
-    }
-
-    .header-text h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 1.2;
-    }
-
-    .header-text p {
-      margin: 2px 0 0 0;
-      font-size: 11px;
-      color: var(--text-sub);
-    }
-
-    /* 入力エリア */
-    .input-container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 32px;
-    }
-
-    .input-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .step-badge {
-      width: 24px;
-      height: 24px;
-      /* バッジも統一感のあるTonal配色 */
-      background-color: var(--secondary-container);
-      color: var(--on-secondary-container);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: monospace;
       flex-shrink: 0;
     }
 
-    /* 入力欄 */
-    input[type="text"] {
-      flex: 1;
-      padding: 10px 16px;
-      font-size: 14px;
-      color: var(--text-main);
-      background-color: var(--surface-container);
-      border: none;
-      border-radius: 999px;
-      outline: none;
-      text-align: center;
-      font-family: monospace;
+    .header-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .header-text {
+      min-width: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 15px;
       font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      color: var(--on-surface);
+    }
+
+    .header-subtitle {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      line-height: 1.3;
+      color: var(--on-surface-variant);
+    }
+
+    /* 4桁 OTP / PIN スタイルの入力エリア */
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .char-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px 10px;
+      background-color: var(--surface-container);
+      border: 1.5px solid transparent;
+      border-radius: 16px;
+      transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+    }
+
+    .char-slot.is-filled {
+      background-color: var(--filled-bg);
+      border-color: var(--filled-border);
+    }
+
+    .char-slot:focus-within {
+      background-color: var(--surface-container-focus);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), var(--shadow-focus);
+      transform: translateY(-1px);
+    }
+
+    .char-slot.is-invalid {
+      border-color: var(--error);
+      background-color: var(--error-bg);
+      animation: slot-shake 0.28s ease;
+    }
+
+    .char-slot.is-saved {
+      animation: slot-pulse 0.5s ease;
+    }
+
+    .slot-index {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--on-surface-variant);
+      margin-bottom: 4px;
+      user-select: none;
+    }
+
+    .char-slot:focus-within .slot-index {
+      color: var(--primary);
+    }
+
+    .char-slot.is-invalid .slot-index {
+      color: var(--error-fg);
+    }
+
+    .char-input {
+      width: 100%;
+      height: 32px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--on-surface);
+      font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
       text-transform: uppercase;
-      transition: box-shadow 0.2s;
+      caret-color: var(--primary);
+      outline: none;
     }
 
-    input[type="text"]:focus {
-      background-color: #ffffff;
-      box-shadow: 0 0 0 2px var(--primary);
-    }
-    
-    input[type="text"]::placeholder {
-      color: #8e918f;
-      font-weight: normal;
+    .char-input::placeholder {
+      color: var(--outline-variant);
+      font-weight: 500;
     }
 
-    /* ボタン (Filled Tonal Button) */
-    button {
+    .char-input::selection {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* ライブステータスチップ */
+    .status-pill {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
-      height: 40px;
-      
-      /* 背景と文字色を「数字バッジ」と同じルールに変更 */
-      background-color: var(--secondary-container);
-      color: var(--on-secondary-container);
-      
-      border: none;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: none;
-    }
-
-    button:hover {
-      background-color: #c4d7fc; /* 少し濃く */
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-    }
-
-    button:active {
-      transform: scale(0.98);
-      box-shadow: none;
-    }
-    
-    button .material-symbols-rounded {
-        font-size: 18px;
-    }
-
-    #status {
-      margin-top: 12px;
+      min-height: 34px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
       font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
       text-align: center;
-      color: #146c2e;
-      min-height: 18px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .status-pill svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .status-pill .icon-check,
+    .status-pill .icon-error {
+      display: none;
+    }
+
+    .status-pill[data-state="saved"],
+    .status-pill[data-state="ready"] {
+      background-color: var(--success-bg);
+      color: var(--success-fg);
+    }
+
+    .status-pill[data-state="saved"] .icon-info,
+    .status-pill[data-state="ready"] .icon-info {
+      display: none;
+    }
+
+    .status-pill[data-state="saved"] .icon-check,
+    .status-pill[data-state="ready"] .icon-check {
+      display: block;
+    }
+
+    .status-pill[data-state="error"] {
+      background-color: var(--error-bg);
+      color: var(--error-fg);
+    }
+
+    .status-pill[data-state="error"] .icon-info {
+      display: none;
+    }
+
+    .status-pill[data-state="error"] .icon-error {
+      display: block;
+    }
+
+    .status-pill[data-state="editing"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* 補助ヒント */
+    .hint {
+      margin: 12px 0 0;
+      font-size: 11px;
+      line-height: 1.45;
+      text-align: center;
+      color: var(--on-surface-variant);
+    }
+
+    @keyframes slot-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      50% { transform: translateX(3px); }
+      75% { transform: translateX(-2px); }
+    }
+
+    @keyframes slot-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(19, 115, 51, 0.32); }
+      50% { box-shadow: 0 0 0 4px rgba(19, 115, 51, 0.14); }
+      100% { box-shadow: 0 0 0 0 rgba(19, 115, 51, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .char-slot,
+      .status-pill {
+        transition: none;
+      }
+
+      .char-slot.is-invalid,
+      .char-slot.is-saved {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
-
-  <header>
-    <div class="header-icon-bg">
-      <span class="material-symbols-rounded">lock</span>
+  <header class="header">
+    <div class="header-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <rect x="9" y="11" width="6" height="5" rx="1"/>
+        <path d="M10 11V9.5a2 2 0 1 1 4 0V11"/>
+      </svg>
     </div>
     <div class="header-text">
-      <h2>設定順</h2>
-      
+      <h1 class="header-title">eALPS Login Helper</h1>
+      <p class="header-subtitle">認証文字 4桁・自動保存</p>
     </div>
   </header>
-  
-  <div class="input-container">
-    <div class="input-row">
-      <div class="step-badge">1</div>
-      <input type="text" id="char1" maxlength="1" placeholder="A">
-    </div>
-    <div class="input-row">
-      <div class="step-badge">2</div>
-      <input type="text" id="char2" maxlength="1" placeholder="B">
-    </div>
-    <div class="input-row">
-      <div class="step-badge">3</div>
-      <input type="text" id="char3" maxlength="1" placeholder="C">
-    </div>
-    <div class="input-row">
-      <div class="step-badge">4</div>
-      <input type="text" id="char4" maxlength="1" placeholder="D">
-    </div>
-  </div>
 
-  <button id="saveBtn">
-    <span class="material-symbols-rounded">download</span>
-    <span>保存</span>
-  </button>
-  
-  <div id="status"></div>
+  <main>
+    <div class="otp-grid" role="group" aria-label="認証文字の入力順">
+      <label class="char-slot" for="char1">
+        <span class="slot-index">1</span>
+        <input
+          type="text"
+          id="char1"
+          class="char-input"
+          maxlength="1"
+          placeholder="A"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="characters"
+          inputmode="text"
+          aria-label="1文字目"
+        >
+      </label>
+
+      <label class="char-slot" for="char2">
+        <span class="slot-index">2</span>
+        <input
+          type="text"
+          id="char2"
+          class="char-input"
+          maxlength="1"
+          placeholder="B"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="characters"
+          inputmode="text"
+          aria-label="2文字目"
+        >
+      </label>
+
+      <label class="char-slot" for="char3">
+        <span class="slot-index">3</span>
+        <input
+          type="text"
+          id="char3"
+          class="char-input"
+          maxlength="1"
+          placeholder="C"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="characters"
+          inputmode="text"
+          aria-label="3文字目"
+        >
+      </label>
+
+      <label class="char-slot" for="char4">
+        <span class="slot-index">4</span>
+        <input
+          type="text"
+          id="char4"
+          class="char-input"
+          maxlength="1"
+          placeholder="D"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="characters"
+          inputmode="text"
+          aria-label="4文字目"
+        >
+      </label>
+    </div>
+
+    <div id="status" class="status-pill" data-state="idle" role="status" aria-live="polite">
+      <svg class="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="m8.5 12.5 2.5 2.5 4.5-5"/>
+      </svg>
+      <svg class="icon-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span id="statusText">読み込み中...</span>
+    </div>
+
+    <p class="hint">貼り付け・←/→・Backspace でも操作できます</p>
+  </main>
 
   <script src="popup.js"></script>
 </body>
